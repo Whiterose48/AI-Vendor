@@ -1,0 +1,74 @@
+{
+  "xgboost": {
+    "accuracy": 0.9972,
+    "precision": 0.9991,
+    "recall": 0.9973,
+    "f1": 0.9982,
+    "roc_auc": 1.0
+  },
+  "lightgbm": {
+    "accuracy": 0.9981,
+    "precision": 0.9991,
+    "recall": 0.9984,
+    "f1": 0.9987,
+    "roc_auc": 1.0
+  },
+  "ensemble": {
+    "accuracy": 0.9983,
+    "precision": 0.9991,
+    "recall": 0.9986,
+    "f1": 0.9989,
+    "roc_auc": 1.0
+  },
+  "cv_f1_mean": 0.9987,
+  "cv_f1_std": 0.0002,
+  "split": {
+    "train": 20160,
+    "val": 2880,
+    "test": 5760
+  },
+  "n_features": 20,
+  "fine_tuned": false,
+  "feature_importance": [
+    {
+      "feature": "expiry_gap",
+      "importance": 0.6764003038406372
+    },
+    {
+      "feature": "hours_to_expiry",
+      "importance": 0.1347583681344986
+    },
+    {
+      "feature": "sell_coverage",
+      "importance": 0.07966158539056778
+    },
+    {
+      "feature": "projected_sell_hours",
+      "importance": 0.049214426428079605
+    },
+    {
+      "feature": "stock_velocity",
+      "importance": 0.036473602056503296
+    },
+    {
+      "feature": "margin_risk",
+      "importance": 0.005670029204338789
+    },
+    {
+      "feature": "day_of_week",
+      "importance": 0.002533323597162962
+    },
+    {
+      "feature": "is_weekend",
+      "importance": 0.002066170098260045
+    },
+    {
+      "feature": "expiry_ratio",
+      "importance": 0.0019340409198775887
+    },
+    {
+      "feature": "traffic_enc",
+      "importance": 0.001884158351458609
+    }
+  ]
+}

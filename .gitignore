@@ -1,0 +1,71 @@
+# ── Python / Backend ──────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+
+# ML Models (ไฟล์ใหญ่ ไม่ควร push)
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+*.onnx
+backend/models/*.pkl
+backend/models/*.joblib
+
+# ── Node / Frontend ───────────────────────────────────────
+node_modules/
+frontend/node_modules/
+.npm/
+
+# Build output
+frontend/dist/
+frontend/build/
+frontend/.next/
+
+# ── Environment / Secrets ─────────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.production
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# ── Data files (อาจมีข้อมูลส่วนตัว / ไฟล์ใหญ่) ───────────
+backend/data/*.json
+backend/data/*.csv
+backend/data/*.parquet
+# ยกเว้น branches ที่ต้องการ (ลบบรรทัดนี้ถ้าอยากให้ push)
+!backend/data/branches.json
+
+# ── OS / Editor ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ── Logs ──────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Misc ──────────────────────────────────────────────────
+.cache/
+*.tmp
+*.bak
+coverage/
+.pytest_cache/
