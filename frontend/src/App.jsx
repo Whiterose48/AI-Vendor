@@ -5,25 +5,22 @@ import MapView from "./components/MapView"
 import Dashboard from "./components/Dashboard"
 import Optimizer from "./components/Optimizer"
 import VendorSim from "./components/VendorSim"
-import Summary from "./components/Summary" // ✨ 1. Import หน้า Summary เข้ามา
+import Summary from "./components/Summary" 
 
-// ✨ 2. เพิ่มแท็บ Summary Report เข้าไปในเมนู
 const TABS = [
-  { id: "map", icon: "◈", label: "Branch Map", color: "#00FF66" },     // เขียว
-  { id: "dashboard", icon: "▤", label: "Dashboard", color: "#06B6D4" }, // ฟ้า
-  { id: "bundles", icon: "⊕", label: "Optimizer", color: "#A855F7" },   // ม่วง
-  { id: "vendor", icon: "◎", label: "Vendor Sim", color: "#F97316" },   // ส้ม
-  { id: "summary", icon: "▥", label: "Summary Report", color: "#FF0033" } // แดง (หน้าใหม่)
+  { id: "map", icon: "◈", label: "Branch Map", color: "#00FF66" },
+  { id: "dashboard", icon: "▤", label: "Dashboard", color: "#06B6D4" },
+  { id: "bundles", icon: "⊕", label: "Optimizer", color: "#A855F7" },
+  { id: "vendor", icon: "◎", label: "Vendor Sim", color: "#F97316" },
+  { id: "summary", icon: "▥", label: "Summary Report", color: "#FF0033" }
 ]
 
-// ── 7-Eleven Brand Colors (Neon Edition) ──
 const BRAND = {
   green: "#00FF66",
   orange: "#FF6600",
   red: "#FF0033",
 }
 
-// ── ✨ Glassmorphism Stat Card Component ──
 const GlassStatCard = ({ label, value, color }) => {
   return (
     <div
@@ -54,6 +51,19 @@ export default function App() {
   const [online, setOnline] = useState(null)
   const [sideOpen, setSideOpen] = useState(true)
 
+  // ✨ [ADD] 1. เพิ่ม State เก็บสถานะการ Approve ของ Vendor Sim
+  const [approvedSkus, setApprovedSkus] = useState({})
+
+  // ✨ [ADD] 2. สร้างฟังก์ชันรับค่าตอนกดปุ่ม Approve/Reject
+  const handleVendorApprove = useCallback((sku, status, simData) => {
+    setApprovedSkus(prev => ({ ...prev, [sku]: status }))
+  }, [])
+
+  const [executedSkus, setExecutedSkus] = useState({})
+  const handleExecute = useCallback((sku) => {
+    setExecutedSkus(prev => ({ ...prev, [sku]: true }))
+  }, [])
+
   useEffect(() => {
     api.branches()
       .then(d => { setBranch(d.data[0]); setOnline(true) })
@@ -62,7 +72,8 @@ export default function App() {
 
   const loadBranch = useCallback(async (b) => {
     if (!b) return
-    setLoading(true); setInv(null); setRecs(null)
+    // ✨ [ADD] 3. เคลียร์ค่า approvedSkus ทุกครั้งที่เปลี่ยนสาขาใหม่
+    setLoading(true); setInv(null); setRecs(null); setApprovedSkus({}); setExecutedSkus({}); setApprovedSkus({})
     try {
       const [a, o] = await Promise.all([api.inventory(b.id), api.optimize(b.id)])
       setInv(a.inventory); setSummary(a.summary); setRecs(o.recommendations)
@@ -79,11 +90,9 @@ export default function App() {
 
   const handleMapSelect = useCallback((b) => {
     setBranch(b)
-    // auto switch ไป dashboard เฉพาะตอนอยู่หน้า map
     setTab(prev => prev === "map" ? "dashboard" : prev)
   }, [])
 
-  // ── กำหนดเฉดสีแยกให้แต่ละกล่อง (แบ่งสีชัดเจน) ──
   const stats = summary ? [
     { l: "Critical", v: summary.critical, c: "#F43F5E" },
     { l: "High Risk", v: summary.high, c: "#F97316" },
@@ -91,7 +100,6 @@ export default function App() {
     { l: "Actionable", v: summary.actionable, c: "#06B6D4" },
   ] : []
 
-  // ── OFFLINE STATE ──
   if (online === false) return (
     <div className="glass-bg flex-center" style={{ minHeight: "100vh", flexDirection: "column", gap: 24 }}>
       <style>{globalStyles}</style>
@@ -109,7 +117,6 @@ export default function App() {
     </div>
   )
 
-  // ── LOADING STATE ──
   if (online === null) return (
     <div className="glass-bg flex-center" style={{ minHeight: "100vh" }}>
       <style>{globalStyles}</style>
@@ -118,20 +125,16 @@ export default function App() {
     </div>
   )
 
-  // ── MAIN APP UI ──
   return (
     <>
       <style>{globalStyles}</style>
 
       <div className="glass-bg" style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-        {/* Background Ambient Glows */}
         <div className="bg-glow" style={{ top: "-10%", left: "-10%", background: `radial-gradient(circle, ${BRAND.green}15 0%, transparent 60%)` }} />
         <div className="bg-glow" style={{ bottom: "-10%", right: "-10%", background: `radial-gradient(circle, ${BRAND.orange}15 0%, transparent 60%)` }} />
         <div className="bg-glow" style={{ top: "50%", right: "-20%", background: `radial-gradient(circle, ${BRAND.red}10 0%, transparent 60%)` }} />
 
-        {/* ── SIDEBAR ──────────────────────────────────── */}
         <aside className="glass-sidebar" style={{ width: sideOpen ? 260 : 76 }}>
-          {/* Logo */}
           <div style={{ padding: "24px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, height: 85 }}>
             {sideOpen && (
               <div style={{ animation: "fadeIn 0.3s ease" }}>
@@ -144,7 +147,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* Nav */}
           <div style={{ padding: "16px 12px", flexShrink: 0, display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
             {TABS.map(t => {
               const active = tab === t.id
@@ -166,7 +168,6 @@ export default function App() {
             })}
           </div>
 
-          {/* Bottom User Area */}
           <div style={{ padding: "20px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg, ${BRAND.green}, ${BRAND.orange})`, padding: 2, flexShrink: 0 }}>
               <div style={{ width: "100%", height: "100%", background: "#020617", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>👤</div>
@@ -180,10 +181,8 @@ export default function App() {
           </div>
         </aside>
 
-        {/* ── MAIN ─────────────────────────────────────── */}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative", zIndex: 10 }}>
 
-          {/* Top bar */}
           <header className="glass-header">
             <div>
               <div className="header-title">
@@ -204,9 +203,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* กล่อง Stat Cards และปุ่มอยู่ด้านขวา */}
             <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-
               <div style={{ display: "flex", gap: 12 }}>
                 {tab !== "map" && stats.map(s => (
                   <GlassStatCard key={s.l} label={s.l} value={s.v ?? "—"} color={s.c} />
@@ -226,15 +223,13 @@ export default function App() {
             </div>
           </header>
 
-          {/* Content */}
           <main style={{ flex: 1, overflow: "auto", padding: tab === "map" ? 0 : "32px 32px 64px", position: "relative" }}>
             {tab === "map" && <div style={{ height: "100%" }}><MapView onSelectBranch={handleMapSelect} onBranchSelect={handleMapSelect} selectedBranch={branch} selectedProvince="All Provinces" /></div>}
 
-            {/* ✨ 3. นำ Component Summary มาวางในเงื่อนไข Rendering */}
             {tab === "summary" && (
               !branch
                 ? <NoBranchMsg setTab={setTab} />
-                : loading ? <LoadingTab /> : <Summary inv={inv} summary={summary} />
+                : loading ? <LoadingTab /> : <Summary inv={inv} summary={summary} approvedSkus={approvedSkus} executedSkus={executedSkus} />
             )}
 
             {tab === "dashboard" && (
@@ -245,12 +240,18 @@ export default function App() {
             {tab === "bundles" && (
               !branch
                 ? <NoBranchMsg setTab={setTab} />
-                : loading ? <LoadingTab /> : <Optimizer recs={recs} />
+                : loading ? <LoadingTab /> : <Optimizer recs={recs} executedSkus={executedSkus} onExecute={handleExecute} />
             )}
+            
+            {/* ✨ [ADD] 4. ส่ง Props ใหม่ 2 ตัวเข้าไปใน VendorSim */}
             {tab === "vendor" && (
               !branch
                 ? <NoBranchMsg setTab={setTab} />
-                : <VendorSim branchId={branch.id} />
+                : <VendorSim 
+                    branchId={branch.id} 
+                    approvedSkus={approvedSkus} 
+                    onApprove={handleVendorApprove} 
+                  />
             )}
           </main>
         </div>
@@ -259,7 +260,6 @@ export default function App() {
   )
 }
 
-// ── Helper Components ────────────────────────────────────
 function NoBranchMsg({ setTab }) {
   return (
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height:"60vh", gap:20 }}>
@@ -289,7 +289,6 @@ function LoadingTab() {
   )
 }
 
-// ── GLOBAL CSS FOR GLASSMORPHISM ──
 const globalStyles = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800;900&family=Noto+Sans+Thai:wght@400;500;700;800&display=swap');
 
@@ -297,39 +296,32 @@ const globalStyles = `
   body { background: #020617; font-family: 'DM Sans', 'Noto Sans Thai', sans-serif; color: #F8FAFC; overflow: hidden; }
   button { font-family: inherit; border: none; outline: none; cursor: pointer; }
   
-  /* Scrollbars */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
 
-  /* Animations */
   @keyframes pulseGlow { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(2.5); opacity: 0; } }
   @keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 
-  /* Base Glass */
   .glass-bg { background: #020617; position: relative; }
   .bg-glow { position: absolute; width: 60vw; height: 60vw; filter: blur(90px); zIndex: 0; pointer-events: none; border-radius: 50%; opacity: 0.7; transform: translate(-50%, -50%); }
   .flex-center { display: flex; align-items: center; justify-content: center; }
 
-  /* Typography */
   .text-gradient { 
     background: linear-gradient(90deg, #00FF66 0%, #FF6600 50%, #FF0033 100%); 
     -webkit-background-clip: text; 
     -webkit-text-fill-color: transparent; 
   }
   
-  /* Panels */
   .glass-panel { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
   .glass-code { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 255, 102, 0.2); padding: 12px 20px; border-radius: 12px; display: block; margin-top: 16px; font-size: 13px; color: #00FF66; font-family: monospace; box-shadow: inset 0 2px 10px rgba(0,0,0,0.2); }
 
-  /* Sidebar */
   .glass-sidebar { background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-right: 1px solid rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; z-index: 20; box-shadow: 4px 0 24px rgba(0,0,0,0.2); }
   
   .icon-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; color: #94A3B8; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
   .icon-btn:hover { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.15); box-shadow: 0 0 12px rgba(255,255,255,0.05); }
 
-  /* Nav Items CSS ปรับให้ดึงสีจากตัวแปรมาระบาย */
   .nav-item { 
     width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: transparent; color: #94A3B8; font-size: 14px; font-weight: 500; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); white-space: nowrap; position: relative; overflow: hidden; margin-bottom: 2px; border: 1px solid transparent; border-left: 3px solid transparent; 
   }
@@ -358,12 +350,10 @@ const globalStyles = `
   }
   .nav-label { animation: fadeIn 0.3s ease; }
 
-  /* Header */
   .glass-header { padding: 20px 32px; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-bottom: 1px solid rgba(255, 255, 255, 0.06); display: flex; justify-content: space-between; align-items: center; min-height: 80px; flex-shrink: 0; z-index: 10; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2); }
   .header-title { font-size: 24px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.5px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
   .header-subtitle { font-size: 13px; color: #94A3B8; margin-top: 4px; font-weight: 500; letter-spacing: 0.5px; }
 
-  /* Glass Stat Card Styles */
   .glass-stat-card {
     position: relative;
     background: rgba(15, 23, 42, 0.6);
@@ -415,7 +405,6 @@ const globalStyles = `
     text-shadow: 0 2px 10px rgba(0,0,0,0.5);
   }
 
-  /* Live Badge */
   .live-badge { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 30px; background: rgba(0, 255, 102, 0.05); border: 1px solid rgba(0, 255, 102, 0.2); box-shadow: 0 4px 12px rgba(0,0,0,0.2), inset 0 0 10px rgba(0, 255, 102, 0.05); }
   .live-badge span:last-child { font-size: 11px; color: #00FF66; font-weight: 800; letter-spacing: 1px; }
 `

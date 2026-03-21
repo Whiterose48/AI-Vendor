@@ -129,12 +129,12 @@ export default function VendorSim({ branchId, approvedSkus, onApprove }) {
 
               {!st ? (
                 <div style={{ display:"flex", justifyContent:"flex-end", gap:12 }}>
-                  <button className="btn btn-ghost"
-                    onClick={() => onApprove && onApprove(s.sku, "rejected", sim)}>
+                  <button type="button" className="btn btn-ghost"
+                    onClick={() => { if (onApprove) onApprove(s.sku, "rejected", sim); else console.warn("onApprove prop missing") }}>
                     ✕ ปฏิเสธ (REJECT)
                   </button>
-                  <button className="btn btn-primary"
-                    onClick={() => onApprove && onApprove(s.sku, "approved", sim)}>
+                  <button type="button" className="btn btn-primary"
+                    onClick={() => { if (onApprove) onApprove(s.sku, "approved", sim); else console.warn("onApprove prop missing") }}>
                     ✓ APPROVE PROMOTION
                   </button>
                 </div>

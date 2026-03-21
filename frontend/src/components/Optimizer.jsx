@@ -142,7 +142,7 @@ export default function Optimizer({ recs, executedSkus, onExecute }) {
   var donePair = useState({})
   var localDone = donePair[0]
   var setLocalDone = donePair[1]
-  var done = executedSkus || localDone
+  var done = Object.assign({}, localDone, executedSkus || {})
 
   if (!recs || !recs.length) return (
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"80px 20px", background:"rgba(15,23,42,0.4)", backdropFilter:"blur(20px)", borderRadius:24, border:"1px solid rgba(255,255,255,0.05)" }}>
@@ -230,7 +230,7 @@ export default function Optimizer({ recs, executedSkus, onExecute }) {
                 </div>
               </div>
               <button
-                className={"opt-btn" + (ok ? " done" : "")}
+                type="button" className={"opt-btn" + (ok ? " done" : "")}
                 style={ ok ? {} : { background:col, color:"#020617", boxShadow:"0 6px 20px " + col + "50" }}
                 disabled={ok}
                 onClick={function() {

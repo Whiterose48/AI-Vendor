@@ -21,7 +21,7 @@ const SummaryCard = ({ title, value, subtitle, color, icon, prefix }) => (
 
 // รับ approvedSkus = { sku: "approved"|"rejected", ... } จาก App
 // รับ executedSkus = { sku: true, ... } จาก Optimizer
-export default function Summary({ inv, summary, approvedSkus, executedSkus }) {
+export default function Summary({ inv, summary, approvedSkus = {}, executedSkus = {} }) {
   if (!inv) return null
 
   // ── คำนวณ Vendor Simulation จาก inv ──
@@ -34,7 +34,7 @@ export default function Summary({ inv, summary, approvedSkus, executedSkus }) {
       const cost = loss * 0.28
       const gain = loss - cost
       totalLoss += loss
-      const st = approvedSkus?.[item.sku]
+      const st = (approvedSkus || {})[item.sku]
       if (st === "approved") { savedGain += gain; savedCost += cost; approvedCount++ }
       if (st === "rejected") rejectedCount++
     })
