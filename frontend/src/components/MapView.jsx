@@ -57,7 +57,7 @@ const BranchMarkers = memo(function BranchMarkers({ branches, zoom, selected, no
 })
 
 
-export default function SevenLocator() {
+export default function SevenLocator({ onBranchSelect }) {
   const [allBranches, setAll] = useState([])
   const [loading, setLoading] = useState(true)
   const [province, setProvince] = useState(null)
@@ -71,7 +71,7 @@ export default function SevenLocator() {
     ; (async () => {
       setLoading(true)
       try {
-        const r = await fetch("http://localhost:8000/api/branches?limit=20000")
+        const r = await fetch("http://localhost:8001/api/branches?limit=20000")
         if (!r.ok) throw new Error()
         const d = await r.json()
         setAll(d.data || [])
@@ -247,7 +247,7 @@ export default function SevenLocator() {
                 const active = selected?.id === b.id
                 const tfColor = `rgb(${TRAFFIC_COLOR[b.traffic]?.join(',') || "100,116,139"})`
                 return (
-                  <button key={b.id} onClick={() => setSelected(s => s?.id === b.id ? null : b)} className={`list-btn ${active ? "active" : ""}`}>
+                  <button key={b.id} onClick={() => { const next = selected?.id === b.id ? null : b; setSelected(next); if (next && onBranchSelect) onBranchSelect(next) }} className={`list-btn ${active ? "active" : ""}`}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, width: "100%" }}>
                       <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: `1px solid ${active ? tfColor : "rgba(255,255,255,0.1)"}`, boxShadow: active ? `0 0 10px ${tfColor}` : "none" }}>
                         <img src={logo711} alt="7" style={{ width: 22, height: 22, objectFit: "contain" }} onError={e => e.target.style.display = 'none'} />
@@ -302,7 +302,9 @@ export default function SevenLocator() {
               selectedIcon={selectedIcon}
               onSelect={(b) => {
                 if (!province) setProvince(b.province)
-                setSelected(s => s?.id === b.id ? null : b)
+                const next = selected?.id === b.id ? null : b
+                setSelected(next)
+                if (next && onBranchSelect) onBranchSelect(next)
               }}
             />
           </MapContainer>

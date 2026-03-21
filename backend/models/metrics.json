@@ -1,74 +1,74 @@
 {
   "xgboost": {
-    "accuracy": 0.9972,
-    "precision": 0.9991,
-    "recall": 0.9973,
-    "f1": 0.9982,
-    "roc_auc": 1.0
+    "accuracy": 0.619,
+    "precision": 0.3363,
+    "recall": 0.2415,
+    "f1": 0.2811,
+    "roc_auc": 0.5119
   },
   "lightgbm": {
-    "accuracy": 0.9981,
-    "precision": 0.9991,
-    "recall": 0.9984,
-    "f1": 0.9987,
-    "roc_auc": 1.0
+    "accuracy": 0.6915,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.5126
   },
   "ensemble": {
-    "accuracy": 0.9983,
-    "precision": 0.9991,
-    "recall": 0.9986,
-    "f1": 0.9989,
-    "roc_auc": 1.0
+    "accuracy": 0.6935,
+    "precision": 0.6111,
+    "recall": 0.0178,
+    "f1": 0.0346,
+    "roc_auc": 0.5046
   },
-  "cv_f1_mean": 0.9987,
-  "cv_f1_std": 0.0002,
+  "cv_f1_mean": 0.2311,
+  "cv_f1_std": 0.009,
   "split": {
-    "train": 20160,
-    "val": 2880,
-    "test": 5760
+    "train": 7000,
+    "val": 1000,
+    "test": 2000
   },
   "n_features": 20,
-  "fine_tuned": false,
+  "fine_tuned": true,
   "feature_importance": [
     {
-      "feature": "expiry_gap",
-      "importance": 0.6764003038406372
-    },
-    {
-      "feature": "hours_to_expiry",
-      "importance": 0.1347583681344986
-    },
-    {
-      "feature": "sell_coverage",
-      "importance": 0.07966158539056778
-    },
-    {
-      "feature": "projected_sell_hours",
-      "importance": 0.049214426428079605
-    },
-    {
-      "feature": "stock_velocity",
-      "importance": 0.036473602056503296
-    },
-    {
-      "feature": "margin_risk",
-      "importance": 0.005670029204338789
-    },
-    {
-      "feature": "day_of_week",
-      "importance": 0.002533323597162962
-    },
-    {
-      "feature": "is_weekend",
-      "importance": 0.002066170098260045
+      "feature": "sell_rate_per_hour",
+      "importance": 0.05596812069416046
     },
     {
       "feature": "expiry_ratio",
-      "importance": 0.0019340409198775887
+      "importance": 0.055491507053375244
     },
     {
-      "feature": "traffic_enc",
-      "importance": 0.001884158351458609
+      "feature": "unit_price",
+      "importance": 0.05503375828266144
+    },
+    {
+      "feature": "stock_velocity",
+      "importance": 0.054556868970394135
+    },
+    {
+      "feature": "margin_risk",
+      "importance": 0.05444822087883949
+    },
+    {
+      "feature": "sell_coverage",
+      "importance": 0.05426371470093727
+    },
+    {
+      "feature": "shelf_life_hours",
+      "importance": 0.054064810276031494
+    },
+    {
+      "feature": "base_margin",
+      "importance": 0.0536922849714756
+    },
+    {
+      "feature": "traffic_factor",
+      "importance": 0.05341370031237602
+    },
+    {
+      "feature": "stock_level",
+      "importance": 0.05340825766324997
     }
   ]
 }

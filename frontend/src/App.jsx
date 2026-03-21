@@ -77,7 +77,11 @@ export default function App() {
     return () => clearInterval(t)
   }, [branch, tab, loadBranch])
 
-  const handleMapSelect = (b) => { setBranch(b); setTab("dashboard") }
+  const handleMapSelect = useCallback((b) => {
+    setBranch(b)
+    // auto switch ไป dashboard เฉพาะตอนอยู่หน้า map
+    setTab(prev => prev === "map" ? "dashboard" : prev)
+  }, [])
 
   // ── กำหนดเฉดสีแยกให้แต่ละกล่อง (แบ่งสีชัดเจน) ──
   const stats = summary ? [
@@ -183,10 +187,20 @@ export default function App() {
           <header className="glass-header">
             <div>
               <div className="header-title">
-                {tab === "map" ? "" : branch ? branch.name : "—"}
+                {tab === "map" ? "7-Eleven Thailand Network" : branch ? branch.name : "— กรุณาเลือกสาขาบนแผนที่ —"}
               </div>
-              <div className="header-subtitle">
-                {tab === "map" ? "" : branch ? `${branch.province} · Node ID: ${branch.id} · Live sync` : ""}
+              <div className="header-subtitle" style={{ display:"flex", alignItems:"center", gap:12 }}>
+                {tab !== "map" && branch && (
+                  <>
+                    <span>{branch.province} · Node ID: {branch.id}</span>
+                    <span style={{ padding:"2px 10px", borderRadius:6, background:"rgba(0,255,102,0.1)", color:"#00FF66", fontSize:11, fontWeight:800, border:"1px solid rgba(0,255,102,0.25)" }}>
+                      LIVE SYNC
+                    </span>
+                  </>
+                )}
+                {tab !== "map" && !branch && (
+                  <span style={{ color:"#FF6600", fontSize:12 }}>⚠ ยังไม่ได้เลือกสาขา — ไปที่ Branch Map แล้วคลิกสาขา</span>
+                )}
               </div>
             </div>
 
@@ -214,18 +228,64 @@ export default function App() {
 
           {/* Content */}
           <main style={{ flex: 1, overflow: "auto", padding: tab === "map" ? 0 : "32px 32px 64px", position: "relative" }}>
-            {tab === "map" && <div style={{ height: "100%" }}><MapView onSelectBranch={handleMapSelect} selectedBranch={branch} selectedProvince="All Provinces" /></div>}
+            {tab === "map" && <div style={{ height: "100%" }}><MapView onSelectBranch={handleMapSelect} onBranchSelect={handleMapSelect} selectedBranch={branch} selectedProvince="All Provinces" /></div>}
 
             {/* ✨ 3. นำ Component Summary มาวางในเงื่อนไข Rendering */}
-            {tab === "summary" && <Summary inv={inv} summary={summary} />}
+            {tab === "summary" && (
+              !branch
+                ? <NoBranchMsg setTab={setTab} />
+                : loading ? <LoadingTab /> : <Summary inv={inv} summary={summary} />
+            )}
 
-            {tab === "dashboard" && <Dashboard inv={inv} summary={summary} />}
-            {tab === "bundles" && <Optimizer recs={recs} />}
-            {tab === "vendor" && <VendorSim branchId={branch?.id} />}
+            {tab === "dashboard" && (
+              !branch
+                ? <NoBranchMsg setTab={setTab} />
+                : loading ? <LoadingTab /> : <Dashboard inv={inv} summary={summary} />
+            )}
+            {tab === "bundles" && (
+              !branch
+                ? <NoBranchMsg setTab={setTab} />
+                : loading ? <LoadingTab /> : <Optimizer recs={recs} />
+            )}
+            {tab === "vendor" && (
+              !branch
+                ? <NoBranchMsg setTab={setTab} />
+                : <VendorSim branchId={branch.id} />
+            )}
           </main>
         </div>
       </div>
     </>
+  )
+}
+
+// ── Helper Components ────────────────────────────────────
+function NoBranchMsg({ setTab }) {
+  return (
+    <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height:"60vh", gap:20 }}>
+      <div style={{ fontSize:52, opacity:.25 }}>◈</div>
+      <div style={{ fontSize:20, fontWeight:800, color:"#F8FAFC" }}>ยังไม่ได้เลือกสาขา</div>
+      <div style={{ fontSize:14, color:"#64748B", textAlign:"center", lineHeight:1.6 }}>
+        กลับไปที่ <strong style={{ color:"#00FF66" }}>Branch Map</strong> แล้วคลิกที่สาขาที่ต้องการ<br/>
+        ข้อมูล Dashboard, Optimizer, Vendor Sim จะอัปเดตทันที
+      </div>
+      <button
+        onClick={() => setTab("map")}
+        style={{ marginTop:8, padding:"11px 32px", borderRadius:14, background:"#007B40", color:"#fff", fontSize:14, fontWeight:800, boxShadow:"0 4px 20px rgba(0,123,64,0.45)", letterSpacing:.5, border:"none", cursor:"pointer" }}
+      >
+        ไปที่แผนที่ →
+      </button>
+    </div>
+  )
+}
+
+function LoadingTab() {
+  return (
+    <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height:"50vh", gap:16 }}>
+      <div style={{ width:32, height:32, borderRadius:"50%", border:"3px solid rgba(255,255,255,0.08)", borderTopColor:"#00FF66", animation:"spin .7s linear infinite" }} />
+      <div style={{ fontSize:13, color:"#64748B" }}>กำลังโหลดข้อมูลสาขา...</div>
+      <style>{"@keyframes spin { to { transform:rotate(360deg) } }"}</style>
+    </div>
   )
 }
 

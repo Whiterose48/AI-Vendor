@@ -1,4 +1,4 @@
-const BASE = process.env.REACT_APP_API_URL || "http://localhost:8000"
+const BASE = process.env.REACT_APP_API_URL || "http://localhost:8001"
 
 async function req(path) {
   const r = await fetch(BASE + path)
